@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Checkout · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading cart-heading">
+    <p class="eyebrow">SIMULATED CHECKOUT</p>
+    <h1 class="content-title">Review and pay</h1>
+    <p class="form-intro">Use a registered demo card or try an unregistered fictional card. The merchant country comes from its CrossVault record.</p>
+  </section>
+
+  {% if pending %}
+    <div class="alert" role="alert">You have a transaction waiting for verification. <a href="/customer/verification">Open security notifications</a> before starting another checkout.</div>
+  {% endif %}
+
+  {% if lines %}
+    <section class="checkout-layout">
+      <div class="panel checkout-form-panel">
+        <p class="eyebrow">PAYMENT DETAILS</p>
+        <h2>Select your card and merchant</h2>
+        {% if merchants %}
+          <form method="post" action="/checkout" class="checkout-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="card_id">Registered demo card <span class="optional">optional if entering a card below</span></label>
+            <select id="card_id" name="card_id">
+              <option value="">Choose a saved card</option>
+              {% for card in cards %}
+                <option value="{{ card.id }}">{{ card.nickname or card.bin_mapping.bank.name }} ···· {{ card.last_four }} — {{ card.bin_mapping.issuing_country_code }}</option>
+              {% endfor %}
+            </select>
+            <p class="field-hint">Issuing country is identified by the saved fictional BIN/IIN mapping.</p>
+            <label for="card_number">Or enter a fictional card number</label>
+            <input id="card_number" name="card_number" type="text" inputmode="numeric" autocomplete="off" maxlength="32" placeholder="Fictional digits only">
+            <p class="field-hint">Unregistered attempts are declined and logged. The entered number is not saved. Never enter a real card number.</p>
+            <label for="merchant_id">Merchant location</label>
+            <select id="merchant_id" name="merchant_id" required>
+              {% for merchant in merchants %}
+                <option value="{{ merchant.id }}">{{ merchant.name }} — {{ merchant.country_code }}</option>
+              {% endfor %}
+            </select>
+            <p class="field-hint">The merchant country is registered in CrossVault and cannot be entered as free text.</p>
+            <button class="button form-submit" type="submit" {% if pending %}disabled{% endif %}>Place simulated order</button>
+          </form>
+        {% else %}
+          <div class="alert">No active merchants are available.</div>
+        {% endif %}
+      </div>
+
+      <aside class="panel order-summary">
+        <p class="eyebrow">ORDER SUMMARY</p>
+        <h2>{{ lines|length }} cart item{% if lines|length != 1 %}s{% endif %}</h2>
+        {% for line in lines %}
+          <div class="summary-product"><span>{{ line.item.product.name }} <small>× {{ line.item.quantity }}</small></span><strong>₹{{ "{:,.2f}".format(line.line_total) }}</strong></div>
+        {% endfor %}
+        <div class="summary-total"><span>Total</span><strong>₹{{ "{:,.2f}".format(total) }}</strong></div>
+        <p class="summary-footnote">All payments are simulated. Cross-border purchases require customer OTP verification.</p>
+      </aside>
+    </section>
+  {% else %}
+    <div class="panel empty-state"><span class="empty-mark">◇</span><h3>Your cart is empty</h3><p>Add an item before checkout.</p><a class="button" href="/shop">Explore products</a></div>
+  {% endif %}
+{% endblock %}

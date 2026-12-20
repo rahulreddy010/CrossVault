@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Review changed · Demo Bank{% endblock %}
+{% block content %}
+<section class="review-detail panel">
+  <h1>Review changed</h1>
+  <p role="alert">{{ message }}</p>
+  <a class="button" href="/customer/approvals/{{ reference }}">View current review</a>
+</section>
+{% endblock %}

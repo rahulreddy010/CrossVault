@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Reports · CrossVault admin{% endblock %}
+{% block content %}
+  <section class="content-heading"><p class="eyebrow">ADMINISTRATION / REPORTS</p><h1 class="content-title">Transaction analytics</h1><p class="form-intro">Read-only summaries of simulated payment activity. Amounts are demo totals, not settlement or accounting data.</p></section>
+  <nav class="admin-nav" aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/customers">Customers</a><a href="/admin/cards">Cards</a><a href="/admin/products">Catalog</a><a href="/admin/reference-data">Banks &amp; BIN/IIN</a><a href="/admin/merchants">Merchants</a><a href="/admin/transactions">Transactions</a><a href="/admin/otp">OTP requests</a><a href="/admin/security">Security log</a></nav>
+  <section class="panel report-filter-panel"><form method="get" class="admin-search"><label for="report-window">Reporting window</label><select id="report-window" name="days"><option value="7" {{ 'selected' if days == '7' }}>Last 7 days</option><option value="30" {{ 'selected' if days == '30' }}>Last 30 days</option><option value="90" {{ 'selected' if days == '90' }}>Last 90 days</option><option value="all" {{ 'selected' if days == 'all' }}>All time</option></select><button class="button button-small" type="submit">Apply</button><a class="button button-small report-download" href="/admin/reports.csv?days={{ days }}">Download CSV</a><span class="field-hint">{{ filter_label }}</span></form></section>
+  <section class="admin-metrics report-metrics" aria-label="Transaction summary">
+    <article class="admin-metric"><span>Transactions</span><strong data-report="total-count">{{ total_count }}</strong></article>
+    <article class="admin-metric"><span>Approved</span><strong data-report="approved-count">{{ approved_count }}</strong></article>
+    <article class="admin-metric"><span>Declined</span><strong data-report="declined-count">{{ declined_count }}</strong></article>
+    <article class="admin-metric"><span>Pending</span><strong data-report="pending-count">{{ pending_count }}</strong></article>
+    <article class="admin-metric"><span>Approved value</span><strong class="report-value" data-report="approved-value">INR {{ '{:,.2f}'.format(approved_value) }}</strong></article>
+    <article class="admin-metric"><span>Approval rate</span><strong>{{ '%.1f'|format(approval_rate) }}%</strong><small>Among approved and declined payments</small></article>
+  </section>
+  <section class="report-grid">
+    <article class="panel"><div class="panel-heading"><div><p class="eyebrow">PAYMENT TYPE</p><h2>Domestic / cross-border</h2></div></div>
+      {% if type_summary %}<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Type</th><th>Count</th><th>Approved value</th></tr></thead><tbody>{% for row in type_summary %}<tr><td>{{ row.transaction_type|title }}</td><td>{{ row.count }}</td><td>INR {{ '{:,.2f}'.format(row.approved_value) }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="admin-empty">No transactions in this period.</p>{% endif %}
+    </article>
+    <article class="panel"><div class="panel-heading"><div><p class="eyebrow">BY MERCHANT</p><h2>Merchant activity</h2></div></div>
+      {% if merchant_summary %}<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Merchant</th><th>Country</th><th>Count</th><th>Approved value</th></tr></thead><tbody>{% for row in merchant_summary %}<tr><td>{{ row.name }}</td><td>{{ row.country_code }}</td><td>{{ row.count }}</td><td>INR {{ '{:,.2f}'.format(row.approved_value) }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="admin-empty">No merchant activity in this period.</p>{% endif %}
+    </article>
+    <article class="panel"><div class="panel-heading"><div><p class="eyebrow">GEOGRAPHIC COMPARISON</p><h2>Cross-border country pairs</h2></div></div>
+      {% if country_summary %}<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Card country → Merchant country</th><th>Count</th><th>Approved value</th></tr></thead><tbody>{% for row in country_summary %}<tr><td>{{ row.card_country }} → {{ row.merchant_country }}</td><td>{{ row.count }}</td><td>INR {{ '{:,.2f}'.format(row.approved_value) }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="admin-empty">No cross-border activity in this period.</p>{% endif %}
+    </article>
+    <article class="panel"><div class="panel-heading"><div><p class="eyebrow">RECENT TREND</p><h2>Daily transactions</h2></div><span class="count-pill">Last 14 days</span></div>
+      {% if daily_summary %}<div class="report-daily">{% for row in daily_summary %}<div class="report-day"><span>{{ row.day.strftime('%b %d') }}</span><progress class="report-progress" max="{{ daily_summary|map(attribute='count')|max }}" value="{{ row.count }}" aria-label="{{ row.count }} transactions on {{ row.day.strftime('%B %d') }}"></progress><strong>{{ row.count }}</strong><small>INR {{ '{:,.2f}'.format(row.approved_value) }} approved</small></div>{% endfor %}</div>{% else %}<p class="admin-empty">No transactions in the last 14 days.</p>{% endif %}
+    </article>
+  </section>
+{% endblock %}

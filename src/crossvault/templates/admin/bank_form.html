@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit bank' if bank else 'Add bank' }} · CrossVault admin{% endblock %}
+{% block content %}
+  <section class="content-heading"><p class="eyebrow">ADMINISTRATION / PAYMENT REFERENCE DATA</p><h1 class="content-title">{{ 'Edit bank' if bank else 'Add a fictional bank' }}</h1><p class="form-intro">Use demo names and two-letter country codes. Existing mappings keep their own issuer-country values.</p></section>
+  <nav class="admin-nav" aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/reference-data">Banks &amp; BIN/IIN</a><a href="/admin/merchants">Merchants</a></nav>
+  {% if message %}<div class="alert" role="alert">{{ message }}</div>{% endif %}
+  <section class="panel product-editor"><form method="post" action="{{ '/admin/banks/' ~ bank.id ~ '/edit' if bank else '/admin/banks' }}" class="card-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="bank-name">Bank name</label><input id="bank-name" name="name" maxlength="120" value="{{ bank.name if bank else '' }}" required>
+    <label for="country-code">Country code</label><input id="country-code" name="country_code" maxlength="2" minlength="2" pattern="[A-Za-z]{2}" value="{{ bank.country_code if bank else '' }}" placeholder="IN" required>
+    <div class="product-form-actions"><button class="button" type="submit">{{ 'Save changes' if bank else 'Create bank' }}</button><a class="quick-view" href="/admin/reference-data">Cancel</a></div>
+  </form></section>
+{% endblock %}

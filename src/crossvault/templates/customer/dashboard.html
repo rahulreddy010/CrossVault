@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Customer dashboard · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading">
+    <p class="eyebrow">CUSTOMER PORTAL</p>
+    <h1 class="content-title">Welcome, {{ user.full_name }}</h1>
+    <p class="form-intro">Demo Bank · Simulated funds and card protection. <a class="transaction-link" href="/customer/security">View alerts and security activity</a></p>
+  </section>
+
+  <section class="admin-metrics customer-metrics" aria-label="Account summary">
+    <article class="admin-metric"><span>Demo balance</span><strong>{% if account %}₹{{ "{:,.2f}".format(account.balance) }}{% else %}Unavailable{% endif %}</strong><small>Demo Bank · simulated INR</small></article>
+    <article class="admin-metric"><span>Active cards</span><strong>{{ card_count }}</strong><small><a href="/customer/cards">Manage cards</a> · {{ protected_count }} protected · {{ frozen_count }} frozen</small></article>
+    <article class="admin-metric"><span>Total transactions</span><strong>{{ transaction_count }}</strong><small>{{ approved_count }} approved</small></article>
+    <article class="admin-metric"><span>Needs attention</span><strong>{{ pending_count + review_count }}</strong><small><a href="/customer/transactions?status=pending">{{ pending_count }} pending</a> · <a href="/customer/approvals">{{ review_count }} to review</a></small></article>
+  </section>
+
+  {% if frozen_count %}<div class="notice">You have {{ frozen_count }} frozen card(s). <a href="/customer/cards">Review card controls →</a></div>{% endif %}
+  {% if pending_count %}<div class="notice">A payment is waiting. <a href="/customer/verification">Open bank verification →</a></div>{% endif %}
+  {% if review_count %}
+  <div class="notice">CrossVault blocked an international payment. <a href="/customer/approvals">Review requests →</a></div>
+  {% endif %}
+  {% if account %}
+  <section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">DEMO BANK</p><h2>Account ledger</h2><small>Latest 10 posted transfers</small></div></div>
+    {% if postings %}
+      <div class="history-table-wrap"><table class="history-table">
+        <thead><tr><th>Date (UTC)</th><th>Merchant</th><th>Entry</th><th>Amount</th></tr></thead>
+        <tbody>{% for entry, merchant, reference in postings %}
+          <tr><td>{{ entry.created_at.strftime('%d %b %Y, %H:%M') }}</td>
+            <td><a class="transaction-link" href="/transactions/{{ reference }}">{{ merchant }}</a></td>
+            <td>{{ entry.direction|title }}</td><td>{{ entry.currency_code }} {{ "{:,.2f}".format(entry.amount) }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% else %}<p class="panel-copy">No transfers yet. Only payments posted to Demo Bank change this balance.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="panel transaction-history-panel">
+    <div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent transactions</h2></div><a class="quick-view" href="/customer/transactions">View all ↗</a></div>
+    {% if recent_transactions %}
+      <div class="history-table-wrap"><table class="history-table">
+        <thead><tr><th>Merchant</th><th>Countries</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody>{% for transaction in recent_transactions %}
+          <tr>
+            <td><strong>{{ transaction.merchant.name }}</strong><small>{{ transaction.created_at.strftime('%d %b %Y, %H:%M UTC') }}</small></td>
+            <td>{{ transaction.card_country_code or '—' }} <span class="geo-arrow">→</span> {{ transaction.merchant_country_code }}<small>{{ transaction.transaction_type|title }}</small></td>
+            <td>{{ transaction.currency_code }} {{ "{:,.2f}".format(transaction.amount) }}</td>
+            <td><span class="state-pill {{ 'state-active' if transaction.status == 'approved' else 'state-pending' if transaction.status == 'pending' else 'state-inactive' }}">{{ transaction.status|title }}</span></td>
+            <td><a class="quick-view" href="/transactions/{{ transaction.public_id }}">Details ↗</a></td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% else %}
+      <div class="empty-state"><span class="empty-mark">↗</span><h3>No activity yet</h3><p>Your payments and verification requests will appear here.</p><a class="button" href="/shop">Browse the catalog</a></div>
+    {% endif %}
+  </section>
+{% endblock %}

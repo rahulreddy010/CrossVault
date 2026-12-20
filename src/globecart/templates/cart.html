@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Cart{% endblock %}
+{% block content %}<h1>Your cart</h1>
+{% for group in groups %}<section class="box"><h2>{{ group.merchant.name if group.merchant else 'Unavailable seller' }}</h2>
+{% if group.merchant %}<p>Merchant country · {{ group.merchant.country_code|country }}</p>{% endif %}
+{% for item,p in group.lines %}<div class="line"><div><strong>{{ p.name }}</strong><p><span class="origin">Ships from {{ p.ships_from|country }}</span> · {{ p.currency_code }} {{ p.price|money }} each + ₹{{ p.shipping_cost|money }} shipping</p></div>
+<div class="row"><form class="row" method="post" action="/cart/{{ item.id }}">{{ csrf() }}
+<input type="number" aria-label="Quantity for {{ p.name }}" name="quantity" min="1" max="99" value="{{ item.quantity }}" required><button class="button button-small">Update</button></form>
+<form method="post" action="/cart/{{ item.id }}">{{ csrf() }}<button class="remove" name="quantity" value="0">Remove</button></form></div></div>{% endfor %}
+{% if group.available %}<p>Items ₹{{ (group.total - group.shipping)|money }} · Shipping ₹{{ group.shipping|money }}</p><h2>Total {{ group.merchant.currency_code }} {{ group.total|money }}</h2>
+<p>Save this order, then enter a fictional card to send a payment request to Demo Bank.</p>
+<form method="post" action="/orders">{{ csrf() }}<input type="hidden" name="merchant_id" value="{{ group.merchant.id }}"><input type="hidden" name="revision" value="{{ group.revision }}">
+<button class="button">Save order and continue →</button></form>{% else %}<p>Remove unavailable items to continue.</p>{% endif %}</section>
+{% else %}<p>Your cart is empty.</p>{% endfor %}<a href="/">← Continue shopping</a>{% endblock %}

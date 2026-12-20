@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="banner"><div><p class="kicker">GLOBECART / ELECTRONICS &amp; APPLIANCES</p><h1>Shop across borders.</h1>
+<p>Explore local finds and imports. Every demo price includes delivery to India.</p></div>
+<svg viewBox="0 0 220 150" aria-hidden="true"><g transform="rotate(-22 110 75)" fill="none" stroke="currentColor" stroke-width="3"><circle cx="110" cy="75" r="66" fill="#ffef65"/><ellipse cx="110" cy="75" rx="32" ry="66"/><path d="M44 75h132M110 9v132M54 40q56 20 112 0M54 110q56-20 112 0"/><path d="M45 73C-60 137 271 92 179 60" stroke-width="5"/><circle cx="180" cy="88" r="9" fill="white"/></g></svg></section>
+<form class="filters" method="get" aria-label="Filter products">
+  <label>Category<select name="category"><option value="">All products</option>
+    {% for c in categories %}<option {{ 'selected' if category == c }}>{{ c }}</option>{% endfor %}
+  </select></label>
+  <label>Ships from<select name="origin"><option value="">Anywhere</option>
+    <option value="imports" {{ 'selected' if origin == 'imports' }}>Outside India</option>
+    {% for c in origins %}<option value="{{ c }}" {{ 'selected' if origin == c }}>{{ c|country }}</option>{% endfor %}
+  </select></label>
+  <label>Merchant country<select name="acquiring"><option value="">All merchants</option>
+    {% for c in markets %}<option value="{{ c }}" {{ 'selected' if acquiring == c }}>{{ c|country }}</option>{% endfor %}
+  </select></label>
+  <button class="button">Apply filters</button><a href="/">Reset</a>
+</form>
+<div class="results"><h2>{{ rows|length }} product{{ '' if rows|length == 1 else 's' }}</h2>
+<span>Demo listings · Prices and availability are simulated</span></div>
+<div class="tiles">
+{% for product,merchant in rows %}
+  <a class="tile" href="/products/{{ product.id }}">
+    {% include "photo.html" %}
+    <div class="copy">
+      <span class="origin">Ships from {{ product.ships_from|country }}</span>
+      <h2>{{ product.name }}</h2>
+      <p>Merchant country · {{ merchant.country_code|country }}</p>
+      <div class="cost"><strong>₹{{ (product.price + product.shipping_cost)|money }}</strong><b aria-hidden="true">→</b></div>
+      <small>₹{{ product.price|money }} {% if product.shipping_cost %}+ ₹{{ product.shipping_cost|money }} shipping{% else %}· Free shipping{% endif %}</small>
+    </div>
+  </a>
+{% else %}<p>No matching products. <a href="/">Clear filters</a></p>{% endfor %}
+</div>{% endblock %}

@@ -1,0 +1,53 @@
+.store {background:#f7f8fc;color:#131a2a}
+.store .page-main {max-width:1160px;margin:32px auto;padding:0 20px;min-height:65vh;overflow-wrap:anywhere}
+.store .brand-mark,.store .button {background:#174de5;color:white}
+.store .top-links,.row,.line,.banner {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.store .top-links a,.store main a {font-weight:650}
+.store main a:hover,.remove:hover {text-decoration:underline}
+.store h1 {font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.045em;line-height:1.08;margin:18px 0}
+.store h2 {font-size:1.25rem;margin:18px 0 10px;letter-spacing:-.025em}
+.store p {line-height:1.55;margin:10px 0 18px}
+.banner {background:#1549da;color:white;border-radius:24px;padding:clamp(22px,4vw,48px);justify-content:space-between}
+.banner h1 {color:white;font-size:clamp(2rem,5vw,4rem)}
+.banner svg {width:210px}
+.kicker {font-size:.75rem;letter-spacing:.14em;font-weight:800;color:#fff281}
+.store .category-nav {margin:26px 0}
+.tiles,.split {display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.tile,.box {border-radius:20px;background:white;border:1px solid #dfe3ee;overflow:hidden}
+.tile:hover {border-color:#174de5}
+.store main .tile,.store main .box {text-decoration:none;color:inherit}
+.copy,.box {padding:clamp(18px,3vw,30px)}
+.box {margin:20px 0}
+.photo {display:grid;place-items:center;background:white;padding:18px;height:250px;min-width:0}
+.photo img {width:100%;height:214px;object-fit:contain}
+.origin {display:inline-block;background:#fff481;color:#22243d;font-size:.82rem;font-weight:750;border-radius:30px;padding:7px 13px}
+.copy p,.box p {color:#49566a;font-weight:400}
+.copy strong {font-size:1.35rem}
+.copy b,.remove {color:#1549da}
+.line {justify-content:space-between;border-bottom:1px solid #e6e9f1;padding-block:18px}
+.row input {width:78px;padding:10px;border-radius:10px;border:1px solid #929bb0}
+.remove {background:none;border:none;cursor:pointer;font:inherit}
+@media(max-width:760px){.banner svg{display:none}.store .topbar{flex-wrap:wrap;height:auto}.store .top-links{gap:12px;overflow:visible;white-space:normal}.store .page-main{padding:0 14px}.row{gap:9px}}
+.filters,.results,.cost {display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.filters {margin:28px 0 12px;align-items:end}
+.filters label {flex:1 1 175px;font-weight:650;font-size:.88rem}
+.filters select {display:block;width:100%;margin-top:8px;padding:12px;border-radius:12px;background:white;border:1px solid #bcc3d1;color:inherit;font:inherit}
+.filters a {padding:14px 4px}
+.results,.cost {justify-content:space-between}
+.results {margin:24px 0 16px;color:#49566a;font-size:.9rem}
+.store .results h2 {margin:0;color:#131a2a}
+.tile {display:flex;flex-direction:column}
+.tile .copy {flex:1;display:flex;align-items:start;flex-direction:column;padding-top:12px}
+.cost {width:100%;margin-top:auto;gap:6px}
+.cost b {background:#ecf1ff;border-radius:50%;padding:9px 13px}
+.copy small {font-size:.9rem;color:#49566a;margin-top:5px}
+.seller {background:#eff3ff;border-radius:14px;padding:18px;margin:18px 0}
+.store .seller p {margin:6px 0 12px;font-size:.94rem}
+.store :focus-visible {outline:3px solid #1757e6;outline-offset:3px}
+@media(max-width:540px){.filters label{flex-basis:100%}.filters .button{flex:1}.results{gap:6px}.store .row input{max-width:90px}}
+.payment {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px}
+.payment label {display:block;font-weight:700;margin-bottom:8px}
+.payment input:not([type=hidden]) {width:100%;padding:15px;border:1px solid #929bb0;border-radius:12px;font:inherit}
+.payment .button {width:100%;height:auto;white-space:normal}
+
+

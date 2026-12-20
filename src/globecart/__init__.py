@@ -1,0 +1,1 @@
+"""GlobeCart local storefront."""

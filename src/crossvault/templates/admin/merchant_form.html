@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit merchant' if merchant else 'Add merchant' }} · CrossVault admin{% endblock %}
+{% block content %}
+  <section class="content-heading"><p class="eyebrow">ADMINISTRATION / MERCHANTS</p><h1 class="content-title">{{ 'Edit merchant' if merchant else 'Add a demo merchant' }}</h1><p class="form-intro">Country controls the geographic security decision. Currency stays INR to match the current simulated catalog.</p></section>
+  <nav class="admin-nav" aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/merchants">Merchants</a></nav>
+  {% if request.query_params.get('saved') %}<div class="notice">Merchant saved.</div>{% endif %}
+  {% if message %}<div class="alert" role="alert">{{ message }}</div>{% endif %}
+  <section class="panel product-editor"><form method="post" action="{{ '/admin/merchants/' ~ merchant.id ~ '/edit' if merchant else '/admin/merchants' }}" class="card-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="merchant-name">Merchant name</label><input id="merchant-name" name="name" maxlength="160" value="{{ merchant.name if merchant else '' }}" {{ 'readonly' if merchant and transaction_count else '' }} required>
+    <label for="merchant-country">Acquiring country code</label><input id="merchant-country" name="country_code" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" value="{{ merchant.country_code if merchant else '' }}" placeholder="IN" required>
+    <label for="requests-otp">Merchant requests OTP</label>
+    <select id="requests-otp" name="requests_otp">
+      <option value="true" {{ 'selected' if not merchant or merchant.requests_otp }}>Yes</option>
+      <option value="false" {{ 'selected' if merchant and not merchant.requests_otp }}>No</option>
+    </select>
+    <p class="field-hint">This preference applies to international payments. Domestic payments always require a bank OTP under the proposed rules.</p>
+    {% if merchant and transaction_count %}<p class="field-hint">{{ transaction_count }} transaction(s) reference this merchant. Its name is locked to preserve history; country changes affect future checkouts only.</p>{% endif %}
+    <div class="product-form-actions"><button class="button" type="submit">{{ 'Save changes' if merchant else 'Create merchant' }}</button><a class="quick-view" href="/admin/merchants">Cancel</a></div>
+  </form></section>
+{% endblock %}

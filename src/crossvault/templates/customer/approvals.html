@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Approvals · Demo Bank{% endblock %}
+{% block content %}
+<section class="content-heading">
+  <p class="eyebrow">CROSSVAULT / INTERNATIONAL PAYMENTS</p>
+  <h1 class="content-title">Payment approvals</h1>
+  <p class="form-intro">These merchants did not request an OTP. CrossVault blocked the first attempt. Approve a purchase you recognize, or reject it to freeze the card.</p>
+  {% if local_mail %}<a class="transaction-link" href="http://127.0.0.1:8025/" target="_blank" rel="noopener">Open local alert inbox ↗</a>{% endif %}
+</section>
+<div class="review-list">
+{% for review, payment, order in rows %}
+  {% set state = review_status(review) %}
+  <a class="panel review-link" href="/customer/approvals/{{ review.public_id }}">
+    <div><strong>{{ payment.merchant.name }}</strong>
+      <p>Card •••• {{ payment.card.last_four }} · {{ payment.card_country_code }} → {{ payment.merchant_country_code }}</p>
+      <small>{{ review.created_at.strftime('%d %b %Y, %H:%M UTC') }}</small>
+    </div>
+    <div><strong>{{ payment.currency_code }} {{ "{:,.2f}".format(payment.amount) }}</strong>
+      <p class="review-state">{{ 'Review payment' if state == 'pending' else 'Approved for retry' if state == 'approved' else state|title }} →</p>
+    </div>
+  </a>
+{% else %}
+  <section class="panel"><h2>No reviews yet</h2><p>Blocked international purchases will appear here.</p></section>
+{% endfor %}
+</div>
+{% endblock %}

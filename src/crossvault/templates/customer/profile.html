@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Profile and settings · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading">
+    <p class="eyebrow">ACCOUNT SETTINGS</p>
+    <h1 class="content-title">Profile and security</h1>
+    <p class="form-intro">Update your demo account details and password.</p>
+  </section>
+  {% if message %}<div class="alert" role="alert">{{ message }}</div>{% endif %}
+  {% if request.query_params.get('updated') %}<div class="notice" role="status">Your profile was updated.</div>{% endif %}
+  <section class="panel product-editor">
+    <form method="post" action="/customer/profile" class="checkout-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" type="text" maxlength="120" value="{{ user.full_name }}" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" maxlength="255" value="{{ user.email }}" required>
+      <label for="phone">Phone <span class="optional">optional · demo contact detail</span></label>
+      <input id="phone" name="phone" type="tel" maxlength="32" value="{{ user.phone or '' }}" autocomplete="tel">
+      <hr>
+      <p class="eyebrow">CHANGE PASSWORD</p>
+      <p class="field-hint">Leave the new password fields blank to keep your current password. Your current password is required for a change.</p>
+      <label for="current_password">Current password</label>
+      <input id="current_password" name="current_password" type="password" maxlength="128" autocomplete="current-password">
+      <label for="new_password">New password</label>
+      <input id="new_password" name="new_password" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+      <label for="new_password_confirm">Confirm new password</label>
+      <input id="new_password_confirm" name="new_password_confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password">
+      <button class="button" type="submit">Save settings</button>
+    </form>
+  </section>
+{% endblock %}

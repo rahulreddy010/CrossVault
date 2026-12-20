@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Your cart · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading cart-heading">
+    <p class="eyebrow">YOUR SELECTION</p>
+    <h1 class="content-title">Shopping cart</h1>
+    <p class="form-intro">Products and totals are simulated for this local demo.</p>
+  </section>
+  {% if added %}<div class="notice">Item added to your cart.</div>{% endif %}
+  <section class="cart-layout">
+    <div class="panel cart-items-panel">
+      {% if cart_lines %}
+        {% for line in cart_lines %}
+          <article class="cart-line">
+            <a class="cart-art" href="/shop/products/{{ line.item.product.id }}">{{ line.item.product.category[0] }}</a>
+            <div class="cart-line-info">
+              <p class="product-category">{{ line.item.product.category }}</p>
+              <a class="product-name" href="/shop/products/{{ line.item.product.id }}">{{ line.item.product.name }}</a>
+              <div class="cart-unit-price">₹{{ "{:,.2f}".format(line.item.product.price) }} each</div>
+            </div>
+            <div class="cart-line-controls">
+              <form method="post" action="/shop/cart/items/{{ line.item.id }}/update" class="quantity-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label class="visually-hidden" for="qty-{{ line.item.id }}">Quantity for {{ line.item.product.name }}</label>
+                <input id="qty-{{ line.item.id }}" name="quantity" type="number" min="1" max="99" value="{{ line.item.quantity }}">
+                <button class="mini-button" type="submit">Update</button>
+              </form>
+              <form method="post" action="/shop/cart/items/{{ line.item.id }}/remove">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="text-button remove-button" type="submit">Remove</button>
+              </form>
+            </div>
+            <strong class="cart-line-total">₹{{ "{:,.2f}".format(line.line_total) }}</strong>
+          </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state"><span class="empty-mark">◇</span><h3>Your cart is empty</h3><p>Browse the catalog and add a few demo products.</p><a class="button" href="/shop">Explore products</a></div>
+      {% endif %}
+    </div>
+
+    <aside class="panel order-summary">
+      <p class="eyebrow">ORDER SUMMARY</p>
+      <h2>Cart total</h2>
+      <div class="summary-row"><span>Subtotal</span><strong>₹{{ "{:,.2f}".format(total) }}</strong></div>
+      <div class="summary-row"><span>Shipping</span><span class="summary-muted">Calculated in demo</span></div>
+      <div class="summary-total"><span>Total</span><strong>₹{{ "{:,.2f}".format(total) }}</strong></div>
+      {% if cart_lines %}<a class="button checkout-placeholder" href="/checkout">Continue to checkout</a>{% else %}<button class="button checkout-placeholder" type="button" disabled>Checkout unavailable</button>{% endif %}
+      <p class="summary-footnote">All amounts are demo-only and shown in INR.</p>
+    </aside>
+  </section>
+{% endblock %}

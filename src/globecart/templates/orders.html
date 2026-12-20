@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Orders{% endblock %}
+{% block content %}<h1>Your orders</h1><p>{{ user.full_name }} · {{ user.email }}</p>
+{% for order,merchant in rows %}<a class="box line" href="/orders/{{ order.public_id }}"><div><strong>{{ merchant.name }}</strong><p>{{ order.created_at.strftime('%d %b %Y') }} · {{ order.public_id[:8] }}</p></div>
+<span>{{ order.currency_code }} {{ order.amount|money }}</span><b>{{ order_label(order, attempts.get(order.id)) }} →</b></a>
+{% else %}<p>No orders yet. <a href="/">Browse the shop →</a></p>{% endfor %}{% endblock %}

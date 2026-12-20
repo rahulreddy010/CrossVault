@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} · CrossVault{% endblock %}
+{% block content %}
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/shop">Shop</a><span>/</span><a href="/shop?category={{ product.category|urlencode }}">{{ product.category }}</a><span>/</span><span>{{ product.name }}</span></nav>
+  <section class="product-detail">
+    <div class="detail-art {{ 'detail-art-with-image' if product.image_url }}">{% if product.image_url %}<img class="detail-art-image" src="{{ product.image_url }}" alt="{{ product.name }}">{% else %}<span class="detail-art-letter">{{ product.category[0] }}</span>{% endif %}<span class="product-art-category">{{ product.category }}</span></div>
+    <div class="detail-copy">
+      <p class="eyebrow">{{ product.category|upper }}</p>
+      <h1 class="detail-title">{{ product.name }}</h1>
+      <p class="detail-description">{{ product.description }}</p>
+      <div class="detail-price">₹{{ "{:,.2f}".format(product.price) }} <span>{{ product.currency_code }}</span></div>
+      {% if user %}
+        <form method="post" action="/shop/products/{{ product.id }}/add" class="detail-add-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label for="quantity">Quantity</label>
+          <input id="quantity" name="quantity" type="number" min="1" max="99" value="1">
+          <button class="button" type="submit">Add to cart</button>
+        </form>
+      {% else %}
+        <a class="button" href="/login">Sign in to add to cart</a>
+      {% endif %}
+      <p class="demo-note detail-note"><span aria-hidden="true">ⓘ</span> Demo item · No real product or payment fulfillment.</p>
+    </div>
+  </section>
+{% endblock %}

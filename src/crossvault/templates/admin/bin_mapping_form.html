@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit BIN/IIN mapping' if mapping else 'Add BIN/IIN mapping' }} · CrossVault admin{% endblock %}
+{% block content %}
+  <section class="content-heading"><p class="eyebrow">ADMINISTRATION / PAYMENT REFERENCE DATA</p><h1 class="content-title">{{ 'Edit BIN/IIN mapping' if mapping else 'Add a BIN/IIN mapping' }}</h1><p class="form-intro">This fictional prefix controls the issuing country applied to newly registered demo cards.</p></section>
+  <nav class="admin-nav" aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/reference-data">Banks &amp; BIN/IIN</a><a href="/admin/merchants">Merchants</a></nav>
+  {% if message %}<div class="alert" role="alert">{{ message }}</div>{% endif %}
+  <section class="panel product-editor"><form method="post" action="{{ '/admin/bin-mappings/' ~ mapping.id ~ '/edit' if mapping else '/admin/bin-mappings' }}" class="card-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label for="bin-prefix">Fictional card prefix</label><input id="bin-prefix" name="prefix" type="text" inputmode="numeric" pattern="[0-9]{6,8}" minlength="6" maxlength="8" value="{{ mapping.prefix if mapping else '' }}" placeholder="880123" required>
+    <label for="bin-bank">Bank</label><select id="bin-bank" name="bank_id" required>{% for bank in banks %}<option value="{{ bank.id }}" {{ 'selected' if mapping and mapping.bank_id == bank.id }}>{{ bank.name }} · {{ bank.country_code }}{{ ' (inactive)' if not bank.is_active else '' }}</option>{% endfor %}</select>
+    <label for="bin-network">Card network</label><input id="bin-network" name="network" maxlength="24" value="{{ mapping.network if mapping else '' }}" placeholder="Visa" required>
+    <label for="bin-country">Issuing country code</label><input id="bin-country" name="issuing_country_code" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" value="{{ mapping.issuing_country_code if mapping else '' }}" placeholder="IN" required>
+    <label for="bin-type">Card type</label><select id="bin-type" name="card_type" required><option value="debit" {{ 'selected' if mapping and mapping.card_type == 'debit' }}>Debit</option><option value="credit" {{ 'selected' if mapping and mapping.card_type == 'credit' }}>Credit</option></select>
+    {% if mapping and card_count %}<p class="field-hint">{{ card_count }} registered card(s) use this mapping. Prefix and issuer details cannot be changed while cards reference it.</p>{% endif %}
+    <div class="product-form-actions"><button class="button" type="submit">{{ 'Save changes' if mapping else 'Create mapping' }}</button><a class="quick-view" href="/admin/reference-data">Cancel</a></div>
+  </form></section>
+{% endblock %}

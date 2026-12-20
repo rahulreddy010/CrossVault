@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Review payment · Demo Bank{% endblock %}
+{% block content %}
+<section class="review-detail">
+  <a class="transaction-link" href="/customer/approvals">← All approvals</a>
+  <article class="panel">
+    <p class="eyebrow">CROSSVAULT / {{ state|upper }}</p>
+    <h1>{{ payment.merchant.name }}</h1>
+    <strong class="notification-amount">{{ payment.currency_code }} {{ "{:,.2f}".format(payment.amount) }}</strong>
+    <p>Card ending {{ payment.card.last_four }} · Issued in {{ payment.card_country_code }} · Merchant acquiring country {{ payment.merchant_country_code }}</p>
+    {% for item in payment.items %}<p>{{ item.quantity }} × {{ item.product_name }} · Ships from {{ item.ships_from }} · Shipping included</p>{% endfor %}
+    <small>Original attempt · {{ payment.created_at.strftime('%d %b %Y, %H:%M UTC') }}<br><a class="transaction-link" href="/transactions/{{ payment.public_id }}">{{ payment.public_id }}</a></small>
+    {% if delivery == 'failed' %}<p class="alert">Email delivery failed. The bank recorded this request here.</p>{% endif %}
+    {% if state == 'pending' %}
+      <h2>Do you recognize this payment?</h2>
+      <p>Demo Bank declined the attempt because the merchant skipped OTP. No money moved.</p>
+      <p>Approval allows one retry of this order with the same card and total within 10 minutes. You must return to GlobeCart to pay.</p>
+      <form method="post" action="/customer/approvals/{{ review.public_id }}/approve">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="button" type="submit">Approve one retry</button>
+      </form>
+      <p>If this was not you, reject the request. Demo Bank will freeze this card and cancel its other open requests.</p>
+      <form method="post" action="/customer/approvals/{{ review.public_id }}/reject">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="button reject-review" type="submit">Reject and freeze card</button>
+      </form>
+    {% elif state == 'approved' %}
+      <h2>Approved for one retry</h2>
+      <p>Approval moved no funds. Retry the same order using the same card before <strong>{{ review.expires_at.strftime('%d %b %Y, %H:%M:%S UTC') }}</strong>.</p>
+      <a class="button" href="{{ order_url }}">Return to GlobeCart order →</a>
+    {% elif state == 'rejected' %}
+      <h2>Request rejected</h2><p>Demo Bank froze the card when you rejected this request. Check its current status in My cards.</p>
+      <a class="button" href="/customer/cards">Manage cards</a>
+    {% elif state == 'used' %}
+      <h2>Approval used</h2>
+      {% if retry %}
+        <p>The bank {{ retry.status }} the retry. This approval cannot be used again.</p>
+        <a class="button" href="/transactions/{{ retry.public_id }}">View retry result →</a>
+      {% else %}<a class="button" href="/customer/transactions">View activity</a>{% endif %}
+    {% else %}
+      <h2>Approval {{ state }}</h2><p>This permission cannot be used. A new payment attempt must pass the current bank checks.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

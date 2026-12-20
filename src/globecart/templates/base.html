@@ -1,0 +1,14 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token }}">{% endmacro %}
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Shop{% endblock %} · GlobeCart</title>
+<link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/assets/shop.css"></head>
+<body class="store">
+<header class="topbar"><a class="brand" href="/"><span class="brand-mark">G</span>GlobeCart</a>
+<nav class="top-links" aria-label="Store"><a href="/">Shop</a><a href="/cart">Cart</a><a href="/orders">Orders</a>
+<a href="{{ bank_url }}">Demo Bank ↗</a>
+{% if user %}<form method="post" action="/logout">{{ csrf() }}<button class="button button-small">Sign out</button></form>
+{% else %}<a href="/login">Sign in</a><a class="button button-small" href="/register">Join GlobeCart</a>{% endif %}</nav></header>
+<main class="page-main">{% block content %}{% endblock %}</main>
+<footer><span>GlobeCart · Local shopping simulation</span><span>Demo prices only. No real charges or deliveries.</span></footer>
+</body></html>

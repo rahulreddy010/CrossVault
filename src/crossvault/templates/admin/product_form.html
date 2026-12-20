@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit product' if product else 'Add product' }} · CrossVault admin{% endblock %}
+{% block content %}
+  <section class="content-heading"><p class="eyebrow">ADMINISTRATION / CATALOG</p><h1 class="content-title">{{ 'Edit product' if product else 'Add a product' }}</h1><p class="form-intro">Products use INR in this simulation. Prices are captured in transaction snapshots when a customer checks out.</p></section>
+  <nav class="admin-nav" aria-label="Administration"><a href="/admin">Overview</a><a href="/admin/products">Catalog</a><a href="/admin/reference-data">Banks &amp; BIN/IIN</a><a href="/admin/merchants">Merchants</a></nav>
+  {% if request.query_params.get('saved') %}<div class="notice">Product saved.</div>{% endif %}
+  {% if message %}<div class="alert" role="alert">{{ message }}</div>{% endif %}
+  <section class="panel product-editor">
+    <form method="post" action="{{ '/admin/products/' ~ product.id ~ '/edit' if product else '/admin/products' }}" class="card-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="product-name">Product name</label><input id="product-name" name="name" maxlength="180" value="{{ product.name if product else '' }}" required>
+      <label for="product-category">Category</label><input id="product-category" name="category" maxlength="80" value="{{ product.category if product else '' }}" required>
+      <label for="product-price">Price in INR</label><input id="product-price" name="price" type="number" min="0.01" max="9999999999.99" step="0.01" value="{{ '%.2f'|format(product.price) if product else '' }}" required>
+      <label for="seller">Merchant</label>
+      <select id="seller" name="merchant_id" required>
+        <option value="">Select a merchant</option>
+        {% for m in merchants %}<option value="{{ m.id }}" {{ 'selected' if product and product.merchant_id == m.id }}>{{ m.name }} · {{ m.country_code }}{{ ' (inactive)' if not m.is_active }}</option>{% endfor %}
+      </select>
+      <label for="origin">Ships from (two-letter country code)</label>
+      <input id="origin" name="ships_from" maxlength="2" pattern="[A-Za-z]{2}" placeholder="IN, US, GB or JP" value="{{ product.ships_from if product and product.ships_from else '' }}" required>
+      <label for="shipping">Shipping per item in INR</label>
+      <input id="shipping" name="shipping_cost" type="number" min="0" max="9999999999.99" step="0.01" value="{{ product.shipping_cost if product else 0 }}" required>
+      <label for="product-description">Description</label><textarea id="product-description" name="description" rows="5" maxlength="3000">{{ product.description if product else '' }}</textarea>
+      {% if product %}<p class="field-hint">GlobeCart lists active products with a shipping origin and an active merchant.</p>{% endif %}
+      <div class="product-form-actions"><button class="button" type="submit">{{ 'Save changes' if product else 'Create product' }}</button><a class="quick-view" href="/admin/products">Cancel</a></div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% block title %}Order details{% endblock %}
+{% block content %}<a href="/orders">← Your orders</a><section class="box">
+<span class="origin">{{ order_label(order, attempt) }}</span>
+<h1>{{ merchant.name }}</h1><p>Order {{ order.public_id }}</p>
+{% for item in lines %}<div class="line"><div><strong>{{ item.quantity }} × {{ item.product_name }}</strong>
+<p>Ships from {{ item.ships_from|country }} · ₹{{ item.unit_price|money }} + ₹{{ item.unit_shipping|money }} shipping per item</p></div>
+<strong>₹{{ (item.quantity * (item.unit_price + item.unit_shipping))|money }}</strong></div>{% endfor %}
+<h2>Total {{ order.currency_code }} {{ order.amount|money }}</h2>
+</section>
+{% if attempt %}
+<section class="box" aria-label="Latest payment request">
+  {% if attempt.status == 'pending' %}
+    {% if attempt.reason == 'otp_required' %}
+    <h2>Bank OTP required</h2>
+    <p>Demo Bank sent a six-digit code to the cardholder’s registered email address. It expires in five minutes. No money has moved.</p>
+    {% else %}
+    <h2>Earlier request awaiting a decision</h2>
+    <p>This request predates automatic bank decisions. Withdraw it and submit a new request to use the current rules.</p>
+    {% endif %}
+    {% if attempt.reason == 'otp_required' %}
+    <p><a href="{{ bank_url.rstrip('/') }}/customer/verification" target="_blank" rel="noopener">Open Demo Bank verification ↗</a></p>
+    <p>Sign in as the cardholder and choose Verify. After verifying, <a href="/orders/{{ order.public_id }}">refresh this order</a> to see the result.</p>
+    {% endif %}
+    {% if attempt.can_withdraw %}
+    <form method="post" action="/orders/{{ order.public_id }}/payment/{{ attempt.reference }}/withdraw">
+      {{ csrf() }}<button class="remove" type="submit">Withdraw request</button>
+    </form>
+    {% endif %}
+  {% elif attempt.reason == 'retry_allowed' %}
+    <h2>Approved for one retry</h2>
+    <p>No money has moved. Enter the same fictional card below and retry within ten minutes of approval. Demo Bank will check the balance.</p>
+  {% elif attempt.reason == 'approval_expired' %}
+    <h2>The ten-minute approval expired</h2><p>No money moved. Retry to request a new review.</p>
+  {% elif attempt.reason == 'approval_required' %}
+    <h2>Declined · CrossVault approval required</h2>
+    <p>The merchant did not request an OTP. Demo Bank recorded a review for the cardholder. No money moved.</p>
+    <p>The cardholder must sign in to <a href="{{ bank_url.rstrip('/') }}/customer/approvals" target="_blank" rel="noopener">Demo Bank → Approvals</a>. If approved, retry this order with the same card within ten minutes.</p>
+    <a href="/orders/{{ order.public_id }}">Refresh review status →</a>
+  {% elif attempt.reason in ('delivery_failed', 'otp_expired', 'otp_locked') %}
+    <h2>{{ order_label(order, attempt) }}</h2>
+    <p>{% if attempt.reason == 'delivery_failed' %}Demo Bank could not deliver the code. Check that the configured inbox is running.{% else %}This code is no longer valid.{% endif %} No money moved. Submit a fresh request to try again.</p>
+  {% elif attempt.reason == 'insufficient_funds' %}
+    <h2>Payment declined · Insufficient funds</h2><p>No money moved. You can try another fictional card.</p>
+  {% elif attempt.status == 'declined' %}
+    <h2>Request closed without payment</h2><p>The request was declined or withdrawn. You can submit a new request for this order.</p>
+  {% elif order.status == 'paid' %}<h2>Payment complete</h2><p>Demo Bank transferred the simulated total to the merchant. The cardholder can see the debit in the account ledger.</p>{% endif %}
+  <p>Payment reference · {{ attempt.reference }}</p>
+</section>
+{% endif %}
+{% if ticket %}
+<section class="box payment">
+  <div><span class="origin">Simulation only</span><h2>Send a payment request</h2>
+    <p>GlobeCart sends the saved total through the simulated card network to Demo Bank. If the bank approves, it transfers the simulated total immediately.</p>
+    <p>Merchant country · {{ merchant.country_code|country }}<br>Merchant requests OTP · {{ 'Yes' if merchant.requests_otp else 'No' }}</p>
+  </div>
+  <form method="post" action="/orders/{{ order.public_id }}/payment" autocomplete="off">
+    {{ csrf() }}<input type="hidden" name="ticket" value="{{ ticket }}">
+    <label for="demo-number">Fictional card number</label>
+    <input id="demo-number" name="card_number" type="password" inputmode="numeric" autocomplete="off"
+           maxlength="32" required aria-describedby="card-help" placeholder="Starts with 99">
+    <p id="card-help">Use a fictional number from <a href="{{ bank_url.rstrip('/') }}/customer/cards" target="_blank" rel="noopener">Demo Bank → My cards</a>. Never enter real card details.</p>
+    <button class="button" type="submit">{{ "Retry" if attempt else "Pay" }} {{ order.currency_code }} {{ order.amount|money }} →</button>
+  </form>
+</section>
+{% elif order.status == 'open' and not merchant.is_active %}<p>This merchant is currently unavailable.</p>{% endif %}
+<a href="/">Continue shopping →</a>{% endblock %}

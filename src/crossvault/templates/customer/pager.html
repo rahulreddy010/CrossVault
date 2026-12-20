@@ -1,0 +1,7 @@
+{% if page > 1 or more %}
+<nav class="activity-pager" aria-label="Activity pages">
+  {% if page > 1 %}<a class="transaction-link" href="?{{ request.url.include_query_params(page=page-1).query }}">← Newer</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if more %}<a class="transaction-link" href="?{{ request.url.include_query_params(page=page+1).query }}">Older →</a>{% endif %}
+</nav>
+{% endif %}

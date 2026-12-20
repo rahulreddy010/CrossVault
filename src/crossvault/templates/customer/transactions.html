@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Transaction history · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading cart-heading">
+    <p class="eyebrow">CUSTOMER PORTAL</p>
+    <h1 class="content-title">Transaction history</h1>
+    <p class="form-intro">Your recent simulated payments and authentication results.</p>
+  </section>
+  <section class="panel transaction-history-panel">
+    <form class="activity-filters" method="get">
+      <label>Merchant<input name="merchant" maxlength="100" placeholder="Search by name" value="{{ merchant }}"></label>
+      {% for key, label, selected, choices in [('status','Status',status,['pending','approved','declined']),('region','Payment type',region,['domestic','international','unknown'])] %}
+      <label>{{ label }}<select name="{{ key }}"><option value="">All</option>
+        {% for value in choices %}<option value="{{ value }}" {% if selected == value %}selected{% endif %}>{{ value|title }}</option>{% endfor %}
+      </select></label>
+      {% endfor %}
+      <button class="button" type="submit">Filter</button><a class="transaction-link" href="/customer/transactions">Clear</a>
+    </form>
+    {% if transactions %}
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead><tr><th>Merchant</th><th>Issuer → Acquirer</th><th>Amount</th><th>Authentication</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            {% for transaction in transactions %}
+              <tr>
+                <td><strong>{{ transaction.merchant.name }}</strong><small>{{ transaction.created_at.strftime('%d %b %Y, %H:%M UTC') }}</small></td>
+                <td>{{ transaction.card_country_code or '—' }} <span class="geo-arrow">→</span> {{ transaction.merchant_country_code }}<small>{{ transaction.transaction_type|title }}</small></td>
+                <td>₹{{ "{:,.2f}".format(transaction.amount) }}<small>{{ transaction.currency_code }}{% if transaction.card %} · •••• {{ transaction.card.last_four }}{% endif %}</small></td>
+                <td>{{ transaction.authentication_status|replace('_', ' ')|title }}</td>
+                <td><span class="state-pill {{ 'state-active' if transaction.status == 'approved' else 'state-pending' if transaction.status == 'pending' else 'state-inactive' }}">{{ transaction.status|title }}</span><small>{{ (transaction.decision_reason or '')|replace('_',' ')|capitalize }}</small></td>
+                <td><a class="quick-view" href="/transactions/{{ transaction.public_id }}">Details ↗</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif merchant or status or region or page > 1 %}<p>No payments match this view. <a href="/customer/transactions">Show all payments</a></p>
+    {% else %}
+      <div class="empty-state"><span class="empty-mark">↗</span><h3>No transactions yet</h3><p>Completed and pending demo payments will appear here.</p><a class="button" href="/shop">Browse the catalog</a></div>
+    {% endif %}
+    {% include "customer/pager.html" %}
+  </section>
+{% endblock %}

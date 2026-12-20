@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Admin overview · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading admin-heading">
+    <div><p class="eyebrow">ADMINISTRATION</p><h1 class="content-title">System overview</h1><p class="form-intro">Monitor the simulated payment system and review recent security activity.</p></div>
+    <nav class="admin-nav" aria-label="Administration"><a href="/admin/customers">Customers</a><a href="/admin/cards">Cards</a><a href="/admin/products">Catalog</a><a href="/admin/reference-data">Banks &amp; BIN/IIN</a><a href="/admin/merchants">Merchants</a><a href="/admin/reports">Reports</a><a href="/admin/transactions">Transactions</a><a href="/admin/otp">OTP requests</a><a href="/admin/security">Security log</a></nav>
+  </section>
+  <section class="admin-metrics" aria-label="System counts">
+    {% for label, value in [('Customers', counts.customers), ('Cards', counts.cards), ('Transactions', counts.transactions), ('Domestic', counts.domestic), ('Cross-border', counts.international), ('Approved', counts.approved), ('Declined', counts.declined), ('Pending OTP', counts.pending_otp)] %}
+      <article class="admin-metric"><span>{{ label }}</span><strong>{{ value }}</strong></article>
+    {% endfor %}
+  </section>
+  <section class="panel admin-panel">
+    <div class="panel-heading"><div><p class="eyebrow">LATEST</p><h2>Recent transactions</h2></div><a class="quick-view" href="/admin/transactions">View all</a></div>
+    {% if recent_transactions %}<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Reference</th><th>Customer</th><th>Merchant</th><th>Type</th><th>Status</th><th>Amount</th><th></th></tr></thead><tbody>
+      {% for transaction in recent_transactions %}<tr><td><code>{{ transaction.public_id[:8] }}</code><small>{{ transaction.created_at.strftime('%Y-%m-%d %H:%M') }}</small></td><td>{{ transaction.customer.full_name }}</td><td>{{ transaction.merchant.name }}</td><td>{{ transaction.transaction_type|title }}</td><td><span class="status-{{ transaction.status }}">{{ transaction.status|title }}</span></td><td>{{ transaction.currency_code }} {{ '%.2f'|format(transaction.amount) }}</td><td><a class="quick-view" href="/admin/transactions/{{ transaction.public_id }}">Open</a></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="admin-empty">No transactions have been created.</p>{% endif %}
+  </section>
+  <section class="panel admin-panel">
+    <div class="panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent security events</h2></div><a class="quick-view" href="/admin/security">View log</a></div>
+    {% if recent_security %}<div class="history-table-wrap"><table class="history-table"><thead><tr><th>Event</th><th>Actor</th><th>Reference</th><th>Time</th></tr></thead><tbody>
+      {% for event in recent_security %}<tr><td>{{ event.event_type|replace('_', ' ')|title }}</td><td>{{ event.actor.full_name if event.actor else 'System' }}</td><td>{{ event.transaction.public_id[:8] if event.transaction else '—' }}</td><td>{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<p class="admin-empty">No security events recorded yet.</p>{% endif %}
+  </section>
+{% endblock %}

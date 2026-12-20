@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Transaction · CrossVault{% endblock %}
+{% block content %}
+  {% if request.query_params.get('email') == 'failed' %}<div class="alert" role="alert">CrossVault could not deliver the verification email, so this demo payment was declined. Check the SMTP settings and try again.</div>{% endif %}
+  {% set is_success = transaction.status == 'approved' %}
+  {% set is_pending = transaction.status == 'pending' %}
+  {% set received = is_pending and transaction.decision_reason == 'received_by_bank' %}
+  {% set reason = transaction.decision_reason %}
+  <section class="result-shell">
+    <div class="result-icon {{ 'result-success' if is_success else 'result-pending' if is_pending else 'result-failed' }}">{{ '✓' if is_success else '…' if is_pending else '!' }}</div>
+    <p class="eyebrow">{{ transaction.transaction_type|upper }} TRANSACTION</p>
+    <h1 class="result-title">{{ 'Payment approved' if is_success else 'Bank OTP required' if reason == 'otp_required' else 'Declined · Approval required' if reason == 'approval_required' else 'Payment request received' if received else 'Verification required' if is_pending else 'Payment declined' }}</h1>
+    <p class="result-copy">
+      {% if reason == 'otp_required' %}
+        {{ 'Domestic payments always require a bank OTP.' if transaction.transaction_type == 'domestic' else 'The international merchant requested a bank OTP.' }}
+        Open Verify to enter the emailed code. No money moves until verification and the balance check succeed.
+      {% elif reason == 'delivery_failed' %}The bank could not deliver the code. Check the mail settings, then retry in GlobeCart.
+      {% elif reason == 'otp_expired' %}The five-minute verification window ended. Retry the order for a new code.
+      {% elif reason == 'otp_locked' %}Three attempts failed. Retry the order for a new code.
+      {% elif reason == 'approval_required' %}
+        CrossVault blocked this international attempt because the merchant did not request an OTP and protection was on.
+        Approval requires a separate checkout retry. The original attempt stays declined.
+      {% elif reason == 'insufficient_funds' %}
+        The available demo balance was too low. Neither account was charged.
+      {% elif reason == 'paid' %}
+        Demo Bank debited your simulated balance and credited the merchant. Both entries were recorded together.
+      {% elif received %}
+        This earlier request has not moved any funds. Withdraw it in GlobeCart and submit a fresh request for a bank decision.
+      {% elif transaction.decision_reason == 'withdrawn' %}The shopper withdrew this request before the bank made a decision. No money moved.{% elif transaction.decision_reason in ('card_frozen', 'card_inactive') %}This payment was blocked because the card was {{ 'frozen' if transaction.decision_reason == 'card_frozen' else 'inactive' }}. <a class="transaction-link" href="/customer/cards">Manage cards</a>{% elif transaction.transaction_type == 'unknown' %}This card is not associated with your CrossVault account. The simulated attempt was declined and logged; no card number was saved.{% elif is_success %}The simulated payment was approved.{% elif is_pending and otp_email_sent %}This cross-border payment is waiting for the code sent to your account email. Enter it in the customer security notifications to continue.{% elif is_pending %}This cross-border payment is pending your OTP verification. The demo code is available in the customer security notifications.{% else %}The simulated payment was not approved. Review the transaction details below.{% endif %}</p>
+
+    <article class="panel result-details">
+      <div class="result-merchant"><span>{{ transaction.merchant.name }}</span><strong>₹{{ "{:,.2f}".format(transaction.amount) }} {{ transaction.currency_code }}</strong></div>
+      <div class="result-row"><span>Transaction ID</span><code>{{ transaction.public_id }}</code></div>
+      <div class="result-row"><span>Card issuing country</span><strong>{{ transaction.card_country_code or 'Unknown' }}</strong></div>
+      <div class="result-row"><span>Merchant acquiring country</span><strong>{{ transaction.merchant_country_code }}</strong></div>
+      {% if transaction.order_id %}
+      <div class="result-row"><span>Card</span><strong>•••• {{ transaction.card.last_four if transaction.card else 'Unavailable' }}</strong></div>
+      <div class="result-row"><span>Merchant requested OTP</span><strong>{{ 'Yes' if transaction.merchant_requested_otp else 'No' }}</strong></div>
+      {% endif %}
+      <div class="result-row"><span>Authentication</span><strong>{{ transaction.authentication_status|replace('_', ' ')|title }}</strong></div>
+      <div class="result-row"><span>Transaction status</span><strong class="{{ 'status-success' if is_success else 'status-pending' if is_pending else 'status-declined' }}">{{ transaction.status|title }}</strong></div>
+      <div class="purchased-items">
+        <span class="items-label">Items</span>
+        {% for item in transaction.items %}<div><span>{{ item.product_name }} × {{ item.quantity }}{% if item.unit_shipping %} · includes shipping{% endif %}</span><strong>₹{{ "{:,.2f}".format((item.unit_price + item.unit_shipping) * item.quantity) }}</strong></div>{% endfor %}
+      </div>
+    </article>
+    <div class="result-actions">
+      {% if review_ref %}<a class="button" href="/customer/approvals/{{ review_ref }}">View CrossVault review</a>
+      {% elif reason == 'approval_required' %}<a class="button" href="/customer/approvals">Check approvals</a>{% endif %}
+      {% if reason == "otp_required" %}<a class="button" href="/customer/verification">Verify payment</a>{% endif %}
+      {% if is_pending and not transaction.order_id %}<a class="button" href="/customer/verification">Open security notifications</a>{% endif %}
+      <a class="button {{ 'button-secondary' if is_pending else '' }}" href="/customer/transactions">Transaction history</a>
+      <a class="text-button" href="/shop">Continue shopping</a>
+    </div>
+  </section>
+{% endblock %}

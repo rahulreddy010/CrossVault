@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101827">
+    <title>{{ app_name }} — Payment security demo</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/app.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="CrossVault home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>Demo Bank · CrossVault</span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <span class="environment-tag"><span class="status-dot"></span> Local demo</span>
+        <a class="nav-link" href="/shop">GlobeCart ↗</a>
+        <a class="nav-link" href="/login">Sign in</a>
+        <a class="button button-small" href="/register">Create account</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">GEOGRAPHIC PAYMENT SECURITY</p>
+        <h1>One extra check<br>when a card crosses borders.</h1>
+        <p class="intro">CrossVault is part of Demo Bank. Manage your fictional cards, control international protection and review account activity.</p>
+        <div class="demo-note"><span aria-hidden="true">ⓘ</span> Demo only · No real cards, banks, or payments are connected.</div>
+      </section>
+
+      <section class="portal-section" aria-labelledby="portals-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE PLATFORM</p>
+            <h2 id="portals-title">Choose where to start.</h2>
+          </div>
+          <span class="coming-soon">Separate bank and shop accounts</span>
+        </div>
+        <div class="portal-grid">
+          <article class="portal-card">
+            <span class="card-icon shop-icon" aria-hidden="true">▣</span>
+            <h3>GlobeCart</h3>
+            <p>Browse products and save orders with a separate shopping account.</p>
+            <a class="card-status action-link" href="/shop">Browse the demo catalog</a>
+          </article>
+          <article class="portal-card">
+            <span class="card-icon customer-icon" aria-hidden="true">◉</span>
+            <h3>Demo Bank</h3>
+            <p>Manage demo cards, verify OTP requests, and review activity.</p>
+          <a class="card-status action-link" href="/register">Create an account</a>
+          </article>
+          <article class="portal-card">
+            <span class="card-icon admin-icon" aria-hidden="true">▤</span>
+            <h3>Administration</h3>
+            <p>Monitor simulated customers, transactions, and security events.</p>
+          <a class="card-status action-link" href="/login">Administrator sign-in</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>CrossVault <span class="footer-separator">/</span> Academic simulation</span>
+      <span>Payments shown here are not real.</span>
+    </footer>
+  </body>
+</html>

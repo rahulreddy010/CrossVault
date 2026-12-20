@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Shop · CrossVault{% endblock %}
+{% block content %}
+  <section class="shop-hero">
+    <div>
+      <p class="eyebrow">CROSSVAULT STOREFRONT</p>
+      <h1 class="shop-title">Everyday finds.<br><span>Security built in.</span></h1>
+      <p class="form-intro">Browse real product references and try the geographic payment checks. CrossVault does not sell or fulfill these products, and payments are simulated.</p>
+    </div>
+    <div class="shop-hero-stamp"><span class="status-dot"></span><span>Product references</span><strong>{{ products|length }}</strong><small>demo listings</small></div>
+  </section>
+
+  <section class="catalog-section">
+    <div class="catalog-heading">
+      <div><p class="eyebrow">BRANDED PRODUCT DEMO</p><h2>{{ selected_category or 'Shop all products' }}</h2></div>
+      <span class="product-count">{{ products|length }} items</span>
+    </div>
+    <nav class="category-nav" aria-label="Product categories">
+      <a class="category-chip {{ 'category-selected' if not selected_category }}" href="/shop">All products</a>
+      {% for category in categories %}
+        <a class="category-chip {{ 'category-selected' if selected_category == category }}" href="/shop?category={{ category|urlencode }}">{{ category }}</a>
+      {% endfor %}
+    </nav>
+    {% if products %}
+      <div class="product-grid">
+        {% for product in products %}
+          <article class="product-card">
+            <a class="product-art" href="/shop/products/{{ product.id }}" aria-label="View {{ product.name }}">
+              {% if product.image_url %}<img class="product-art-image" src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">{% else %}<span class="product-art-letter">{{ product.category[0] }}</span>{% endif %}
+              <span class="product-art-category">{{ product.category }}</span>
+            </a>
+            <div class="product-card-body">
+              <p class="product-category">{{ product.category }}</p>
+              <a class="product-name" href="/shop/products/{{ product.id }}">{{ product.name }}</a>
+              <div class="product-card-bottom">
+                <strong class="product-price">₹{{ "{:,.2f}".format(product.price) }}</strong>
+                <a class="quick-view" href="/shop/products/{{ product.id }}">View <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state shop-empty"><span class="empty-mark">◇</span><h3>No products in this category</h3><p>Choose another category to browse the demo catalog.</p><a class="button" href="/shop">Show all products</a></div>
+    {% endif %}
+    <p class="catalog-source-note">Reference prices checked 10 Dec 2026 against realme India listings. Prices and availability can change; these are demo listings only.</p>
+  </section>
+{% endblock %}

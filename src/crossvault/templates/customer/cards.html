@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}My cards · Demo Bank{% endblock %}
+{% macro control(card, action, label, value=None) %}
+  <form method="post" action="/customer/cards/{{ card.id }}/{{ action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if value %}<input type="hidden" name="enabled" value="{{ value }}">{% endif %}
+    <button class="button button-small button-secondary" aria-label="{{ label }} for card ending {{ card.last_four }}">{{ label }}</button>
+  </form>
+{% endmacro %}
+{% block content %}
+  <section class="content-heading">
+    <p class="eyebrow">DEMO BANK</p>
+    <h1 class="content-title">My cards</h1>
+    <p class="form-intro">Your cards share one simulated balance. You can manage each card separately.</p>
+  </section>
+  {% if message %}<div class="alert" role="alert">{{ message }}</div>{% endif %}
+  {% if request.query_params.get('added') %}<div class="notice" role="status">Demo card added successfully.</div>{% endif %}
+  {% if request.query_params.get('updated') %}<div class="notice" role="status">Demo card updated.</div>{% endif %}
+  {% if issued_number %}
+    <section class="issued-receipt" role="status">
+      <p class="eyebrow">YOUR DEMO CARD IS READY</p>
+      <code id="issued-number">{{ issued_number|batch(4)|map('join')|join(' ') }}</code>
+      <p>Copy this fictional number now if you need it for checkout. Only the last four digits will be visible later.</p>
+      <a class="button button-small" href="/customer/cards">Hide number</a>
+    </section>
+  {% endif %}
+
+  <section class="panel card-list-panel" aria-label="Registered cards">
+    <div class="panel-heading"><h2>Registered cards</h2><span class="count-pill">{{ cards|length }} total</span></div>
+    {% for card in cards %}
+      <article class="saved-card managed-card" id="card-{{ card.id }}">
+        <div class="saved-card-mark" aria-hidden="true">DB</div>
+        <div class="saved-card-main">
+          <h3>{{ card.nickname or card.bin_mapping.card_type|title }}</h3>
+          <div class="masked-number">•••• •••• •••• {{ card.last_four }}</div>
+          <div class="saved-card-meta">{{ card.bin_mapping.bank.name }} · {{ card.bin_mapping.issuing_country_code }} · {{ card.bin_mapping.card_type|title }}</div>
+        </div>
+        <span class="state-pill {{ 'state-active' if card.is_active and not card.is_frozen else 'state-inactive' }}">
+          {{ 'Inactive' if not card.is_active else 'Frozen' if card.is_frozen else 'Active' }}
+        </span>
+        <div class="card-controls">
+          <strong>CrossVault protection {{ 'on' if card.protection_enabled else 'off' }}</strong>
+          {% if card.is_active %}
+            {{ control(card, 'protection', 'Turn protection off' if card.protection_enabled else 'Turn protection on', 'off' if card.protection_enabled else 'on') }}
+            {{ control(card, 'unfreeze' if card.is_frozen else 'freeze', 'Unfreeze card' if card.is_frozen else 'Freeze card') }}
+            {{ control(card, 'deactivate', 'Deactivate') }}
+          {% else %}
+            {{ control(card, 'activate', 'Reactivate') }}
+          {% endif %}
+        </div>
+        {% if card.is_frozen %}<p class="freeze-note">Payments are blocked. Unfreezing allows new purchases. Cancelled requests stay closed.</p>{% endif %}
+      </article>
+    {% else %}
+      <p class="panel-copy">Issue your first demo debit card below.</p>
+    {% endfor %}
+    <p class="card-policy">Freezing blocks payments and cancels pending requests. With protection on, international payments without a merchant OTP request need your approval. With protection off, those payments can transfer demo funds immediately. Domestic payments always require a bank OTP.</p>
+  </section>
+
+  <section class="panel card-entry">
+    <div class="card-demo-stage" role="img" aria-label="Illustration of a fictional blue and yellow CrossVault demo card">
+      <div class="card-demo-orbit" aria-hidden="true"></div>
+      <div class="card-visual card-visual-back" aria-hidden="true">
+        <span class="card-visual-label">DEMO BANK · FICTIONAL</span>
+        <span class="card-visual-chip"></span>
+        <span class="card-visual-number">9909&nbsp; ••••&nbsp; ••••&nbsp; 0329</span>
+        <span class="card-visual-name">DEMO MEMBER</span>
+      </div>
+      <div class="card-visual card-visual-front" aria-hidden="true">
+        <span class="card-visual-label">DEMO BANK · DEMO</span>
+        <span class="card-visual-chip"></span>
+        <span class="card-visual-number">9909&nbsp; ••••&nbsp; ••••&nbsp; 0329</span>
+        <span class="card-visual-name">DEMO MEMBER</span>
+        <span class="card-visual-mark">CV</span>
+      </div>
+      <span class="card-preview-caption">FICTIONAL CARD · NO REAL PAYMENTS</span>
+    </div>
+
+    <form method="post" action="/customer/cards/issue" class="card-form">
+      <p class="eyebrow">DEMO BANK · INDIA</p>
+      <h2>Get a demo debit card</h2>
+      <p class="panel-copy">We’ll generate a fictional card number and link it to your INR account. CrossVault protection starts on.</p>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="issue_token" value="{{ issue_token }}">
+      <label for="issue-nickname">Nickname (optional)</label>
+      <input id="issue-nickname" name="nickname" maxlength="60" placeholder="Everyday purchases">
+      <button class="button card-submit">Issue demo card <span aria-hidden="true">→</span></button>
+    </form>
+  </section>
+  <details class="panel manual-card">
+    <summary>Register a fictional test card manually</summary>
+    <form method="post" action="/customer/cards" class="card-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label for="card_number">Fictional card number</label>
+      <input id="card_number" name="card_number" inputmode="numeric" autocomplete="off" maxlength="32" aria-describedby="card-number-help" required>
+      <p id="card-number-help">Use only made-up numbers with 13–19 digits. Example prefixes include 990001 (India), 990101 (US), 990201 (UK) and 990301 (Japan).</p>
+      <label for="nickname">Nickname (optional)</label>
+      <input id="nickname" name="nickname" maxlength="60">
+      <button class="button">Add demo card</button>
+    </form>
+  </details>
+{% endblock %}

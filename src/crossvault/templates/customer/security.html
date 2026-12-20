@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Security activity · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading">
+    <p class="eyebrow">CUSTOMER SECURITY CENTRE</p>
+    <h1 class="content-title">Security activity</h1>
+    <p class="form-intro">Geographic checks, OTP outcomes, and card activity recorded for your account.</p>
+  </section>
+  <section class="panel">
+    <p class="eyebrow">DEMO BANK EMAIL</p>
+    <h2>Payment alerts</h2>
+    <p class="panel-copy">Sent means the mail server accepted the message. Open your inbox for codes. Review requests always require a signed-in decision.</p>
+    {% for alert, payment, review in alerts %}
+    <article class="delivery-row">
+      <div><strong>{{ 'Bank OTP' if alert.kind == 'bank_otp' else 'CrossVault approval request' }}</strong>
+        <small>{{ payment.merchant.name }} · {{ payment.currency_code }} {{ "{:,.2f}".format(payment.amount) }} · {{ alert.created_at.strftime('%d %b %Y, %H:%M UTC') }}</small>
+      </div>
+      <span class="state-pill {{ 'state-active' if alert.status == 'sent' else 'state-pending' if alert.status == 'pending' else 'state-inactive' }}">{{ alert.status|title }}</span>
+      {% if review %}<a class="transaction-link" href="/customer/approvals/{{ review }}">View review →</a>
+      {% else %}<a class="transaction-link" href="/transactions/{{ payment.public_id }}">View payment →</a>{% endif %}
+    </article>
+    {% else %}<p>No email alerts on this page.</p>{% endfor %}
+  </section>
+  <section class="panel transaction-history-panel">
+    <h2>Security log</h2>
+    {% if events %}
+      <div class="history-table-wrap"><table class="history-table">
+        <thead><tr><th>Event</th><th>Payment context</th><th>Details</th><th>Time</th></tr></thead>
+        <tbody>{% for event in events %}
+          <tr>
+            <td><strong>{{ event.event_type|replace('_', ' ')|title }}</strong>{% if event.transaction %}<small><a class="quick-view" href="/transactions/{{ event.transaction.public_id }}">Transaction details ↗</a></small>{% endif %}</td>
+            <td>{% if event.transaction %}{{ event.transaction.card_country_code or 'Unknown' }} <span class="geo-arrow">→</span> {{ event.transaction.merchant_country_code }}<small>{{ event.transaction.merchant.name }} · {{ event.transaction.amount }} {{ event.transaction.currency_code }}</small>{% else %}Account activity{% endif %}</td>
+            <td>{% if event.details.get('last_four') %}Card ending {{ event.details.last_four }}{% endif %}{{ event.details.get('reason', '')|replace('_', ' ')|title }}{% if event.details.get('pan_length') %}<small>Only card length recorded: {{ event.details.get('pan_length') }} digits</small>{% endif %}{% if event.details.get('attempt') %}<small>Attempt {{ event.details.get('attempt') }}</small>{% endif %}</td>
+            <td>{{ event.created_at.strftime('%d %b %Y, %H:%M UTC') }}</td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% else %}
+      <div class="empty-state"><span class="empty-mark">◇</span><h3>No security events yet</h3><p>Cross-border verification and other important account events will appear here.</p><a class="button" href="/shop">Browse the catalog</a></div>
+    {% endif %}
+  </section>
+  {% include "customer/pager.html" %}
+{% endblock %}

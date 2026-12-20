@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Security notifications · CrossVault{% endblock %}
+{% block content %}
+  <section class="content-heading cart-heading">
+    <p class="eyebrow">CUSTOMER SECURITY CENTRE</p>
+    <h1 class="content-title">Verification requests</h1>
+    <p class="form-intro">Check the merchant, card and total. Enter a code only for a payment you recognize.</p>
+  </section>
+  {% if request.query_params.get('result') == 'incorrect' %}<div class="alert" role="alert">That code was incorrect. Check the notification and try again. Three failed attempts will decline the transaction.</div>{% endif %}
+  {% if notifications %}
+    <div class="notification-list">
+      {% for notification in notifications %}
+        {% set otp = notification.request %}
+        {% set transaction = otp.transaction %}
+        <article class="panel notification-card">
+          <div class="notification-topline">
+            <div><p class="eyebrow">{{ 'OTP REQUIRED' if otp.status == 'pending' else 'VERIFICATION ' ~ otp.status|upper }}</p><h2>{{ transaction.merchant.name }}</h2></div>
+            <span class="state-pill {{ 'state-pending' if otp.status == 'pending' else 'state-active' if otp.status == 'verified' else 'state-inactive' }}">{{ otp.status|title }}</span>
+          </div>
+          <div class="notification-amount">₹{{ "{:,.2f}".format(transaction.amount) }} <span>{{ transaction.currency_code }}</span></div>
+          <div class="geo-comparison">
+            <div><small>CARD ISSUED IN</small><strong>{{ transaction.card_country_code }}</strong></div>
+            <span class="geo-arrow" aria-hidden="true">→</span>
+            <div><small>MERCHANT COUNTRY</small><strong>{{ transaction.merchant_country_code }}</strong></div>
+          </div>
+          <p class="transaction-reference">Transaction ID <code>{{ transaction.public_id }}</code></p>
+          {% if transaction.order_id and otp.status == 'pending' %}
+            <p>Demo Bank · Card ending {{ transaction.card.last_four }}</p>
+            {% if local_mail %}
+              <p>Open the <a class="transaction-link" href="http://127.0.0.1:8025/" target="_blank" rel="noopener">local Mailpit inbox ↗</a> and find the message addressed to {{ user.email }}. This shared test inbox stays on this computer.</p>
+            {% else %}
+              <p>Check the registered cardholder email inbox for the Demo Bank code.</p>
+            {% endif %}
+            <p>Expires {{ otp.expires_at.strftime('%H:%M:%S UTC') }} · {{ otp.max_attempts - otp.attempts_count }} attempts remaining</p>
+            <form method="post" action="/customer/payments/{{ transaction.public_id }}/verify" class="otp-entry-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label for="bank-{{ otp.id }}">Enter the six-digit bank code</label>
+              <div><input id="bank-{{ otp.id }}" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+                <button class="button" type="submit">Verify and pay</button></div>
+            </form>
+          {% elif otp.status == 'pending' and notification.email_sent %}
+            <div class="simulated-code-box email-otp-box">
+              <span>OTP SENT BY EMAIL</span>
+              <strong>Check your inbox</strong>
+              <small>We sent a one-time code to {{ user.email }}. It expires {{ otp.expires_at.strftime('%H:%M:%S UTC') }}. Check your spam folder if you do not see it.</small>
+            </div>
+            <form method="post" action="/customer/verification/{{ transaction.public_id }}" class="otp-entry-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label for="otp-{{ otp.id }}">Enter the 6-digit code from your email</label>
+              <div><input id="otp-{{ otp.id }}" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button class="button" type="submit">Verify payment</button></div>
+            </form>
+          {% elif otp.status == 'pending' and notification.code %}
+            <div class="simulated-code-box">
+              <span>DEMO NOTIFICATION CODE</span>
+              <strong>{{ notification.code }}</strong>
+              <small>This code is displayed only in the simulated customer notification area. Expires {{ otp.expires_at.strftime('%H:%M:%S UTC') }}. {{ otp.max_attempts - otp.attempts_count }} attempts remaining.</small>
+            </div>
+            <form method="post" action="/customer/verification/{{ transaction.public_id }}" class="otp-entry-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label for="otp-{{ otp.id }}">Enter the 6-digit code</label>
+              <div><input id="otp-{{ otp.id }}" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button class="button" type="submit">Verify payment</button></div>
+            </form>
+          {% elif otp.status == 'pending' %}
+            <div class="alert">This code expired. The transaction is being declined.</div>
+          {% else %}
+            <a class="transaction-link" href="/transactions/{{ transaction.public_id }}">View transaction result <span aria-hidden="true">↗</span></a>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel empty-state"><span class="empty-mark">✓</span><h3>No verification requests</h3><p>Payments that need a bank code will appear here.</p><a class="button" href="/shop">Return to shopping</a></div>
+  {% endif %}
+{% endblock %}
